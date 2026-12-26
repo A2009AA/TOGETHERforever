@@ -1,0 +1,220 @@
+<!doctype html>
+<!-- © 2026 Arpit Ashish Agrawal. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Goodbyes</title>
+<meta name="claude:search" content="A farewell chalkboard where each student has a board and friends pin sticky notes that unfold on a chosen date. Notes are saved in an online database.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--board:#1f4d42;--chalk:#f3f7ee;--wood:#a8713f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--board) radial-gradient(circle at 30% 20%,#ffffff14,transparent 60%);color:var(--chalk);font:16px Nunito,sans-serif}
+main{max-width:900px;margin:auto;padding:16px}
+h1{font:700 clamp(3rem,13vw,5.5rem)/1 Caveat,cursive;margin:12px 0 4px;text-align:center;text-shadow:0 0 2px #fff8}
+p{text-align:center;margin:6px 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button,input,select,textarea{font:inherit;border-radius:10px;border:2px dashed #f3f7ee99;background:#0003;color:var(--chalk);padding:9px 14px}
+button{cursor:pointer;font-weight:700}
+button.main{background:#ffe27a;color:#2b2b2b;border:0}
+:focus-visible{outline:3px solid #8fd8ff}
+option{color:#000}
+#wall{border:12px solid var(--wood);border-radius:8px;min-height:360px;margin-top:16px;padding:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px;align-content:start;box-shadow:inset 0 0 40px #0007}
+.note{position:relative;min-height:140px;padding:22px 12px 10px;color:#222;border:0;border-radius:2px;font:500 1.35rem/1.15 Caveat,cursive;rotate:var(--r);box-shadow:3px 6px 10px #0006;animation:drop .7s cubic-bezier(.3,1.6,.5,1) both;overflow-wrap:anywhere;white-space:pre-wrap}
+.note::before{content:"";position:absolute;top:7px;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:#d8434e;box-shadow:1px 2px 2px #0008}
+.go{display:inline-block;background:#ffe27a;color:#2b2b2b;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px}
+[hidden]{display:none!important}
+.shut{display:grid;place-items:center;text-align:center}
+.empty{grid-column:1/-1;font:500 1.8rem Caveat,cursive;margin-top:100px}
+dialog{background:#173b33;color:var(--chalk);border:8px solid var(--wood);border-radius:12px;width:min(92vw,380px)}
+dialog::backdrop{background:#000a}
+dialog input,dialog textarea{width:100%;margin:6px 0}
+.sw{display:flex;gap:12px;margin:8px 0 14px}
+.sw input{appearance:none;width:36px;height:36px;margin:0;border:0;padding:0;border-radius:50%;background:var(--c)}
+.sw input:checked{outline:3px solid #fff;outline-offset:2px}
+.bit{position:fixed;top:-12px;width:9px;height:14px;pointer-events:none;animation:fall 2.8s ease-in forwards}
+@keyframes drop{from{opacity:0;transform:translateY(-60px) rotate(12deg)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(700deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.bit{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Goodbyes</h1>
+<p id="info"></p>
+<div class="bar">
+<select id="pick" aria-label="Choose a board"></select>
+<button id="newB">New board</button>
+<button id="add" class="main">Pin a note</button>
+<button id="share">Share my board</button>
+</div>
+<p><button id="shr" class="main" hidden>Share link</button> <button id="send" class="main" hidden></button> <input id="link" readonly hidden aria-label="Link to copy"></p>
+<div id="wall" aria-live="polite"></div>
+<p id="own" hidden><a id="ownA" class="go">Make your own board</a></p>
+<p>Your board, your control, your people. Manage it here, share it anywhere.<span id="count"></span> Trust is our priority.</p>
+<details style="max-width:640px;margin:20px auto;line-height:1.6">
+<summary>About, safety and privacy</summary>
+<p>Goodbyes is a student-made farewell board by Arpit Ashish Agrawal. Share a board link only with people you trust.</p>
+<p><b>Who sees notes:</b> visitors see folded notes with a number. The board owner can read messages and names from the opening date (India time). The site admin can access everything in the database.</p>
+<p><b>What is saved:</b> board name and date, your name, message, note colour and number, and a random browser ID used only to count visitors. Your browser keeps your board key, so clearing its data removes your access.</p>
+<p><b>Services used:</b> Supabase (database), GitHub Pages (hosting) and Google Fonts.</p>
+<p><b>Be kind:</b> no bullying, threats, or pretending to be someone else. Don’t write phone numbers, addresses or passwords. Board owners can remove notes.</p>
+<p><b>Delete or report:</b> ask Arpit to delete your information. For a serious safety concern, also tell a teacher or parent.</p>
+</details>
+</main>
+
+<dialog id="bd"><form method="dialog">
+<label>Your name<input id="bName" maxlength="30" required></label>
+<label>Notes open on<input id="bDate" type="date" required></label>
+<div class="bar"><button class="main" value="ok">Create board</button><button value="no" formnovalidate>Cancel</button></div>
+</form></dialog>
+
+<dialog id="nd"><form method="dialog">
+<label>Your message<textarea id="msg" rows="4" maxlength="160" required></textarea></label>
+<label>From<input id="from" maxlength="30" required></label>
+<div class="sw" id="sw"></div>
+<p><small>Hidden from other visitors. The site admin can access notes.</small></p>
+<div class="bar"><button class="main" value="ok">Pin note</button><button value="no" formnovalidate>Cancel</button></div>
+</form></dialog>
+
+<script>
+const API='https://cpwjfhofojtuoklqcbyd.supabase.co/rest/v1/rpc/';
+const KEY='sb_publishable_RoUMVVqiZU8cRc3ntRm5nw_RwBI3U4a';
+const $=id=>document.getElementById(id);
+const colors={Yellow:'#ffe27a',Pink:'#ffb3c7',Blue:'#a9defa',Green:'#c5f0a4',Orange:'#ffc48a'};
+let boards=[],cur=0,board=null,shown='';
+try{boards=JSON.parse(localStorage.getItem('goodbyes2'))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem('goodbyes2',JSON.stringify(boards))}catch(e){}};
+const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+const friendId=location.hash.startsWith('#b.')?location.hash.slice(3):'';
+const say=t=>$('info').textContent=t;
+
+async function rpc(fn,body){
+ const r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const text=await r.text();
+ if(!r.ok)throw new Error(text);
+ return text?JSON.parse(text):null;
+}
+Object.entries(colors).forEach(([n,c],i)=>{
+ const r=document.createElement('input');
+ r.type='radio';r.name='c';r.value=c;r.checked=!i;r.style.setProperty('--c',c);r.ariaLabel=n;$('sw').append(r)});
+
+function controls(){
+ const mine=boards[cur];
+ $('pick').replaceChildren(...boards.map((x,i)=>new Option(x.name+'’s board',i,false,i===cur)));
+ $('pick').hidden=$('share').hidden=!!friendId||!mine;
+ $('newB').hidden=!!friendId;$('add').hidden=!friendId||!board;
+}
+function empty(t){
+ const e=document.createElement('p');e.className='empty';e.textContent=t;$('wall').replaceChildren(e);
+}
+function render(){
+ controls();
+ $('wall').textContent='';
+ const date=new Date(board.date+'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+ say(friendId?'Write something for your loved ones. Your name is revealed to the board owner. Remember your code. You can also make your own board too.':board.open?board.name+', your notes are open.':'Notes for '+board.name+' open on '+date+'.');
+ if(!board.notes.length)return empty(friendId?'Tap “Pin a note” to begin.':'Share your board to collect notes.');
+ board.notes.forEach((n,i)=>{
+  const d=document.createElement('div');
+  d.className='note'+(board.open?'':' shut');
+  d.style.background=n.c;d.style.setProperty('--r',(i*37%9-4)+'deg');d.style.animationDelay=Math.min(i*.08,2)+'s';
+  d.textContent='Note '+(i+1)+'\n'+(board.open?n.t+'\n\n— '+n.f+' ('+n.no+')':'Surprise from '+n.no);
+  if(n.id){
+   const x=document.createElement('button');x.textContent='Remove';x.style.cssText='color:#222;background:#fff8;border:0;padding:2px 8px;font-size:.9rem;display:block;margin:6px auto 0';
+   x.onclick=async()=>{
+    if(!confirm('Remove this note for ever?'))return;
+    try{await rpc('delete_note',{p_board:boards[cur].id,p_key:boards[cur].key,p_note:n.id});shown='';load()}
+    catch(e){say('The note wasn’t removed. Try again.')}
+   };
+   d.append(x);
+  }
+  $('wall').append(d)});
+}
+async function load(){
+ const mine=boards[cur];
+ if(!friendId&&!mine){controls();say('A farewell board for every student.');return empty('Tap “New board” to start yours.')}
+ const id=friendId||mine.id;
+ try{
+  const data=await rpc('get_board',{p_board:id,p_key:friendId?null:mine.key});
+  if(id!==(friendId||boards[cur].id))return;
+  if(!data)return say('This board was not found.');
+  const now=id+JSON.stringify(data);
+  if(now===shown)return;
+  const opening=data.open&&!(board&&board.open);
+  shown=now;board=data;render();
+  if(opening)confetti();
+ }catch(e){shown='';say('Couldn’t reach the database. Check your internet and refresh.')}
+}
+
+let ac,step=0;
+function tone(f,len,vol){
+ if(!ac)return;
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+ o.type='triangle';o.frequency.value=f;
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);
+}
+const tune=[262,330,392,523,220,262,330,440,175,220,262,349,196,247,294,392];
+try{ac=new AudioContext()}catch(e){}
+setInterval(()=>{if(ac&&ac.state==='running'&&!document.hidden)tone(tune[step++%tune.length],1.4,.08)},450);
+const wake=()=>{if(ac&&ac.state!=='running')ac.resume()};
+wake();
+['click','touchend','keydown'].forEach(e=>addEventListener(e,wake,true));
+
+function confetti(){
+ const c=Object.values(colors);
+ for(let i=0;i<80;i++){const s=document.createElement('i');s.className='bit';
+  s.style.cssText=`left:${Math.random()*100}vw;background:${c[i%5]};animation-delay:${Math.random()}s`;
+  document.body.append(s);setTimeout(()=>s.remove(),4000)}
+}
+const hideLink=()=>$('shr').hidden=$('send').hidden=$('link').hidden=true;
+
+$('newB').onclick=()=>{$('bName').value='';$('bDate').min=today();$('bDate').value='';$('bd').returnValue='';$('bd').showModal()};
+$('bd').onclose=async()=>{
+ const name=$('bName').value.trim(),date=$('bDate').value;
+ if($('bd').returnValue!=='ok'||!name)return;
+ say('Creating your board…');
+ try{
+  const r=await rpc('create_board',{p_name:name,p_opens:date});
+  cur=boards.push({id:r.id,key:r.key,name,date})-1;save();hideLink();board=null;shown='';load();
+ }catch(e){say('The board wasn’t created. Run the database code in Supabase, then try again.')}
+};
+$('add').onclick=()=>{$('msg').value='';$('nd').returnValue='';$('nd').showModal()};
+$('nd').onclose=async()=>{
+ const t=$('msg').value.trim(),f=$('from').value.trim();
+ if($('nd').returnValue!=='ok'||!t||!f)return;
+ const no=100+Math.floor(Math.random()*900);
+ try{
+  await rpc('add_note',{p_board:friendId,p_message:t,p_sender:f,p_color:document.querySelector('[name=c]:checked').value,p_no:no});
+  await load();
+  say('Pinned! Your code is '+no+'. Remember it.');tone(880,.25,.15);
+ }catch(e){say('Your note wasn’t sent. Tap “Pin a note” and try again.');$('msg').value=t}
+};
+$('pick').onchange=e=>{cur=+e.target.value;hideLink();board=null;shown='';load()};
+$('share').onclick=()=>{
+ const url=location.href.split('#')[0]+'#b.'+boards[cur].id,a=$('send'),sh=$('shr'),box=$('link');
+ a.textContent='Copy link';a.hidden=false;box.hidden=true;box.value=url;
+ sh.hidden=!navigator.share;
+ sh.onclick=()=>navigator.share({title:'Goodbyes',url}).catch(()=>{});
+ a.onclick=async()=>{
+  try{await navigator.clipboard.writeText(url);a.textContent='Link copied'}
+  catch(e){box.hidden=false;box.select();a.textContent='Press and hold the link to copy'}
+ };
+};
+addEventListener('hashchange',()=>location.reload());
+addEventListener('focus',load);
+setInterval(()=>{if(!document.hidden)load()},20000);
+controls();load();
+if(friendId){$('own').hidden=false;$('ownA').href=location.href.split('#')[0]}
+(async()=>{
+ try{
+  let v=localStorage.getItem('goodbyes-visitor');
+  if(!v){v=crypto.randomUUID();localStorage.setItem('goodbyes-visitor',v)}
+  const n=await rpc('visit',{p_id:v});
+  $('count').textContent=' ('+n+')';
+ }catch(e){}
+})();
+</script>
+</body>
+</html>
