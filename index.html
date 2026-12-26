@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Goodbyes</title>
+<title>TOGETHER forever</title>
 <meta name="claude:search" content="A farewell chalkboard where each student has a board and friends pin sticky notes that unfold on a chosen date. Notes are saved in an online database.">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -41,7 +41,7 @@ dialog input,dialog textarea{width:100%;margin:6px 0}
 </head>
 <body>
 <main>
-<h1>Goodbyes</h1>
+<h1>TOGETHER forever</h1>
 <p id="info"></p>
 <div class="bar">
 <select id="pick" aria-label="Choose a board"></select>
@@ -55,12 +55,12 @@ dialog input,dialog textarea{width:100%;margin:6px 0}
 <p>Your board, your control, your people. Manage it here, share it anywhere.<span id="count"></span> Trust is our priority.</p>
 <details style="max-width:640px;margin:20px auto;line-height:1.6">
 <summary>About, safety and privacy</summary>
-<p>Goodbyes is a student-made farewell board by Arpit Ashish Agrawal. Share a board link only with people you trust.</p>
-<p><b>Who sees notes:</b> visitors see folded notes with a number. The board owner can read messages and names from the opening date (India time). The site admin can access everything in the database.</p>
-<p><b>What is saved:</b> board name and date, your name, message, note colour and number, and a random browser ID used only to count visitors. Your browser keeps your board key, so clearing its data removes your access.</p>
+<p>TOGETHERforever is a student-made farewell board by a student. Share a board link only with your people</p>
+<p><b>Who sees notes:</b> visitors see folded notes with a number. The board owner can read messages and names from the opening date (India time). The site admin can access everything in the database other than notes and messages </p>
+<p><b>What is saved:</b> board name and date, your name, message, note colour and number, and a random browser ID used only to count visitors. Your browser keeps your board key, so clearing its data removes your access , no data will be saved then </p>
 <p><b>Services used:</b> Supabase (database), GitHub Pages (hosting) and Google Fonts.</p>
-<p><b>Be kind:</b> no bullying, threats, or pretending to be someone else. Don’t write phone numbers, addresses or passwords. Board owners can remove notes.</p>
-<p><b>Delete or report:</b> ask Arpit to delete your information. For a serious safety concern, also tell a teacher or parent.</p>
+<p><b>Be kind:</b> no bullying, threats, or *pretending* to be someone else. Don’t write phone numbers, addresses or passwords. Board owners can remove notes.</p>
+<p><b>Delete or report:</b> ask OWNER to delete your information. For a serious safety concern</p>
 </details>
 </main>
 
@@ -74,7 +74,7 @@ dialog input,dialog textarea{width:100%;margin:6px 0}
 <label>Your message<textarea id="msg" rows="4" maxlength="160" required></textarea></label>
 <label>From<input id="from" maxlength="30" required></label>
 <div class="sw" id="sw"></div>
-<p><small>Hidden from other visitors. The site admin can access notes.</small></p>
+<p><small>Hidden from other visitors</small></p>
 <div class="bar"><button class="main" value="ok">Pin note</button><button value="no" formnovalidate>Cancel</button></div>
 </form></dialog>
 
@@ -113,7 +113,7 @@ function render(){
  controls();
  $('wall').textContent='';
  const date=new Date(board.date+'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
- say(friendId?'Write something for your loved ones. Your name is revealed to the board owner. Remember your code. You can also make your own board too.':board.open?board.name+', your notes are open.':'Notes for '+board.name+' open on '+date+'.');
+ say(friendId?'Write something for your loved ones. Your name is revealed to the board owner only . Remember your code. You can also make your own board too.':board.open?board.name+', your notes are open.':'Notes for '+board.name+' open on '+date+'.');
  if(!board.notes.length)return empty(friendId?'Tap “Pin a note” to begin.':'Share your board to collect notes.');
  board.notes.forEach((n,i)=>{
   const d=document.createElement('div');
